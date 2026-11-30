@@ -1,6 +1,8 @@
 package app.template
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -16,12 +18,20 @@ private data object Home
 @Serializable
 private data object About
 
+/** How many frames the first screen draws before the work that can wait starts ([AppContainer.afterFirstFrames]). */
+private const val FRAMES_BEFORE_THE_REST = 2
+
 /** The whole app, the same on every platform: [versionName] is the version the store shows. */
 @Composable
 fun App(
     container: AppContainer,
     versionName: String,
 ) {
+    // What can wait for the first screen's first frames waits for them, and then runs off the main thread
+    LaunchedEffect(container) {
+        repeat(FRAMES_BEFORE_THE_REST) { withFrameNanos { } }
+        container.afterFirstFrames()
+    }
     AppTheme {
         val navigation = rememberNavController()
         NavHost(navigation, startDestination = Home) {
