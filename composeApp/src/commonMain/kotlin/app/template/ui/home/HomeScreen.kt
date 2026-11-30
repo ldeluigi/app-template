@@ -15,6 +15,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -30,6 +31,9 @@ import app.template.update.AppUpdates
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+/** How many frames the home screen draws before it asks the store for an update. */
+private const val FRAMES_BEFORE_THE_STORE = 2
+
 /** The first screen: the app's name, the sample counter, the store's update banner and the way to About. */
 @Composable
 fun HomeScreen(
@@ -39,7 +43,11 @@ fun HomeScreen(
 ) {
     val counter by model.counter.collectAsStateWithLifecycle()
     val update by updates.state.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { updates.check() }
+    // The store is asked once the screen has drawn its first frames, which never wait for it
+    LaunchedEffect(Unit) {
+        repeat(FRAMES_BEFORE_THE_STORE) { withFrameNanos { } }
+        updates.check()
+    }
     Surface(Modifier.fillMaxSize()) {
         Column(
             Modifier.safeDrawingPadding().padding(24.dp),
