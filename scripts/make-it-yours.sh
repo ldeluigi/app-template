@@ -40,6 +40,6 @@ sed -i "1s/.*/# $name/" README.md
 ./gradlew ktlintFormat --quiet || echo "Run ./gradlew ktlintFormat to sort the imports again." >&2
 
 echo "Done: $name ($id), code in $package. Next:"
-echo "  1. Describe the app in AGENTS.md (\"The app\") and README.md."
+echo "  1. Describe the app in AGENTS.md (\"The app\") and README.md, and its texts' register in app.voice."
 echo "  2. ./gradlew check, then commit and push."
 echo "  3. app-machinery's docs/02-new-app.md, from step 3."

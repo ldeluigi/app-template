@@ -6,8 +6,11 @@ holds almost nothing but the app. Read README.md first.
 
 ## The app
 
-<!-- One paragraph: what the app does and for whom, and the voice of its texts: who they speak to and the words
-     every language keeps for the app's things. scripts/make-it-yours.sh leaves this for you to write. -->
+<!-- One paragraph: what the app does and for whom. Then the register of its texts, as app.voice in gradle.properties
+     says it: how formally they speak and in which person (a tool for adults: neutral, impersonal statuses such as
+     Italian "In attesa che…"; a game: friendly, it may speak as itself, "Cerco…"), with examples, and the words every
+     language keeps for the app's things. The native-texts skill shows how. scripts/make-it-yours.sh leaves this for
+     you to write. -->
 
 ## Layout
 
