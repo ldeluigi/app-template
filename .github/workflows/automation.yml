@@ -40,7 +40,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: read
-    uses: ldeluigi/app-machinery/.github/workflows/automation.yml@6f569a9527b024f211c2f1be1890b29e1158846b # v1.17.6
+    uses: ldeluigi/app-machinery/.github/workflows/automation.yml@c365e5b5ab3bcc98f4f75fed98dd763908918002 # v1.17.8
     secrets: inherit
     with:
       task: ${{ inputs.task }}
