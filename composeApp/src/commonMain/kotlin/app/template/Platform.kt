@@ -4,6 +4,7 @@ import app.template.monetization.Free
 import app.template.monetization.Monetization
 import app.template.update.AppUpdates
 import app.template.update.SnoozeStore
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.io.files.Path
 
 /**
@@ -14,6 +15,12 @@ import kotlinx.io.files.Path
 interface Platform {
     /** The app's private folder, for its settings and data. */
     val filesDir: Path
+
+    /**
+     * Where the work that waits for the first frames runs ([AppContainer.afterFirstFrames]): off the main thread and at
+     * a low priority, so that it never takes a core from the frames.
+     */
+    val background: CoroutineDispatcher
 
     /** The store's updates of the app; the "Later" choice is kept in [snooze]. */
     fun updates(snooze: SnoozeStore): AppUpdates
