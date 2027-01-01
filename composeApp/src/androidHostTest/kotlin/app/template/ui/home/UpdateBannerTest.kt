@@ -2,14 +2,20 @@ package app.template.ui.home
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.template.shared.AppInfo
+import app.template.shared.resources.Res
+import app.template.shared.resources.update_later
+import app.template.shared.resources.update_now
 import app.template.ui.theme.AppTheme
 import app.template.update.AppUpdates
 import app.template.update.UpdateState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -20,7 +26,8 @@ import kotlin.math.abs
 
 /**
  * The update banner on the home screen, frame by frame: what stands below it glides the whole way as it opens and
- * closes, with no step of a whole gap as it starts to open or finishes closing.
+ * closes, with no step of a whole gap as it starts to open or finishes closing, and a banner that is closing no longer
+ * acts on a tap.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "w360dp-h640dp-xxhdpi")
@@ -50,6 +57,20 @@ class UpdateBannerTest {
         assertGlides(listOf(open) + closing)
     }
 
+    @Test
+    fun aClosingBannerNoLongerActs() {
+        showHome()
+        updates.mutableState.value = UpdateState.Available
+        frames()
+
+        compose.onNodeWithText(text { getString(Res.string.update_later) }).performClick()
+        repeat(2) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNodeWithText(text { getString(Res.string.update_now) }).performClick()
+        frames()
+
+        assertEquals("Later, then nothing", listOf("snooze"), updates.calls)
+    }
+
     private fun showHome() {
         compose.mainClock.autoAdvance = false
         compose.setContent { AppTheme { HomeScreen(updates, onAbout = {}) } }
@@ -62,6 +83,8 @@ class UpdateBannerTest {
             compose.mainClock.advanceTimeByFrame()
             nameTop()
         }
+
+    private fun text(read: suspend () -> String): String = runBlocking { read() }
 
     private fun nameTop(): Float {
         val name = compose.onNodeWithText(AppInfo.NAME).fetchSemanticsNode()

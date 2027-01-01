@@ -43,17 +43,28 @@ fun UpdateBanner(
     onInstall: () -> Unit,
     gapBelow: Dp = 0.dp,
 ) {
-    // While it closes, the banner still shows the update it had.
+    val showing = state != UpdateState.Idle
+    // While it closes, the banner still shows the update it had, but its buttons no longer act: "Update" must not
+    // start a download in the moment after "Later"
     val last = remember { arrayOf(state) }
-    if (state != UpdateState.Idle) last[0] = state
+    if (showing) last[0] = state
     AnimatedVisibility(
-        visible = state != UpdateState.Idle,
+        visible = showing,
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        Banner(last[0], onUpdate, onLater, onInstall, Modifier.padding(bottom = gapBelow))
+        Banner(
+            last[0],
+            onUpdate = if (showing) onUpdate else IGNORED,
+            onLater = if (showing) onLater else IGNORED,
+            onInstall = if (showing) onInstall else IGNORED,
+            Modifier.padding(bottom = gapBelow),
+        )
     }
 }
+
+/** What a banner's button does while the banner closes. */
+private val IGNORED: () -> Unit = {}
 
 @Composable
 private fun Banner(
