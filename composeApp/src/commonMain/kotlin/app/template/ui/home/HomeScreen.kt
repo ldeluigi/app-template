@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
@@ -49,19 +50,32 @@ fun HomeScreen(
         updates.check()
     }
     Surface(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.safeDrawingPadding().padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            UpdateBanner(update, onUpdate = updates::download, onLater = updates::snooze, onInstall = updates::install)
-            Text(AppInfo.NAME, style = MaterialTheme.typography.headlineLarge)
-            Text(pluralStringResource(Res.plurals.counted, counter.count, counter.count))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = model::increment) { Text(stringResource(Res.string.count)) }
-                OutlinedButton(onClick = model::reset) { Text(stringResource(Res.string.reset)) }
+        // The banner keeps its gap inside its own animation, outside the spaced column: a column's gap before it would
+        // make everything below jump by a whole gap as it starts to open and as it finishes closing
+        Column(Modifier.safeDrawingPadding().padding(24.dp)) {
+            UpdateBanner(
+                update,
+                onUpdate = updates::download,
+                onLater = updates::snooze,
+                onInstall = updates::install,
+                gapBelow = GAP,
+            )
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(GAP),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(AppInfo.NAME, style = MaterialTheme.typography.headlineLarge)
+                Text(pluralStringResource(Res.plurals.counted, counter.count, counter.count))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(onClick = model::increment) { Text(stringResource(Res.string.count)) }
+                    OutlinedButton(onClick = model::reset) { Text(stringResource(Res.string.reset)) }
+                }
+                TextButton(onClick = onAbout) { Text(stringResource(Res.string.about)) }
             }
-            TextButton(onClick = onAbout) { Text(stringResource(Res.string.about)) }
         }
     }
 }
+
+/** The gap between the home screen's items, the update banner's included. */
+private val GAP = 16.dp

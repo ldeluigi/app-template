@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.template.shared.resources.Res
 import app.template.shared.resources.update_available
@@ -31,7 +32,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * The store's update, when there is one: "Update" or "Later", then progress, then "Restart". It comes and goes by
  * opening and closing its room, and grows or shrinks with its buttons, so that the screen below glides rather than
- * jumps.
+ * jumps. The gap between it and what stands below is [gapBelow], inside that room: a gap its column put there would
+ * arrive at once as it starts to open and go at once as it finishes closing.
  */
 @Composable
 fun UpdateBanner(
@@ -39,6 +41,7 @@ fun UpdateBanner(
     onUpdate: () -> Unit,
     onLater: () -> Unit,
     onInstall: () -> Unit,
+    gapBelow: Dp = 0.dp,
 ) {
     // While it closes, the banner still shows the update it had.
     val last = remember { arrayOf(state) }
@@ -48,7 +51,7 @@ fun UpdateBanner(
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        Banner(last[0], onUpdate, onLater, onInstall)
+        Banner(last[0], onUpdate, onLater, onInstall, Modifier.padding(bottom = gapBelow))
     }
 }
 
@@ -58,8 +61,9 @@ private fun Banner(
     onUpdate: () -> Unit,
     onLater: () -> Unit,
     onInstall: () -> Unit,
+    modifier: Modifier,
 ) {
-    Card(Modifier.fillMaxWidth().animateContentSize()) {
+    Card(modifier.fillMaxWidth().animateContentSize()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val text =
                 when (state) {
