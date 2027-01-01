@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.template.shared.resources.Res
 import app.template.shared.resources.update_available
@@ -31,7 +32,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * The store's update, when there is one: "Update" or "Later", then progress, then "Restart". It comes and goes by
  * opening and closing its room, and grows or shrinks with its buttons, so that the screen below glides rather than
- * jumps.
+ * jumps. The gap between it and what stands below is [gapBelow], inside that room: a gap its column put there would
+ * arrive at once as it starts to open and go at once as it finishes closing.
  */
 @Composable
 fun UpdateBanner(
@@ -39,18 +41,30 @@ fun UpdateBanner(
     onUpdate: () -> Unit,
     onLater: () -> Unit,
     onInstall: () -> Unit,
+    gapBelow: Dp = 0.dp,
 ) {
-    // While it closes, the banner still shows the update it had.
+    val showing = state != UpdateState.Idle
+    // While it closes, the banner still shows the update it had, but its buttons no longer act: "Update" must not
+    // start a download in the moment after "Later"
     val last = remember { arrayOf(state) }
-    if (state != UpdateState.Idle) last[0] = state
+    if (showing) last[0] = state
     AnimatedVisibility(
-        visible = state != UpdateState.Idle,
+        visible = showing,
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        Banner(last[0], onUpdate, onLater, onInstall)
+        Banner(
+            last[0],
+            onUpdate = if (showing) onUpdate else IGNORED,
+            onLater = if (showing) onLater else IGNORED,
+            onInstall = if (showing) onInstall else IGNORED,
+            Modifier.padding(bottom = gapBelow),
+        )
     }
 }
+
+/** What a banner's button does while the banner closes. */
+private val IGNORED: () -> Unit = {}
 
 @Composable
 private fun Banner(
@@ -58,8 +72,9 @@ private fun Banner(
     onUpdate: () -> Unit,
     onLater: () -> Unit,
     onInstall: () -> Unit,
+    modifier: Modifier,
 ) {
-    Card(Modifier.fillMaxWidth().animateContentSize()) {
+    Card(modifier.fillMaxWidth().animateContentSize()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val text =
                 when (state) {
